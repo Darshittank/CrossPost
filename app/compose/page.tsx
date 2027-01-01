@@ -1,4 +1,4 @@
-import { auth, signIn } from "@/auth";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { ComposerCard } from "@/components/composer-card";
 
@@ -14,9 +14,7 @@ export default async function Compose({ searchParams }: { searchParams: Promise<
       <h1 className="font-[family-name:var(--head)] text-4xl font-bold sm:text-5xl">New post</h1>
       {connect && <p role="status">{connect === "ok" ? "Threads connected." : "Threads did not connect. Try again."}</p>}
       {!userId ? (
-        <form action={async () => { "use server"; await signIn("google", { redirectTo: "/compose" }); }}>
-          <button className="btn">Sign in with Google</button>
-        </form>
+        <a className="btn" href="/api/auth/signin?callbackUrl=/compose">Sign in with Google</a>
       ) : (
         <>
           {accounts.length ? <ComposerCard accounts={accounts} /> : (
