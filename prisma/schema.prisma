@@ -1,0 +1,41 @@
+generator client { provider = "prisma-client-js" }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id       String    @id @default(cuid())
+  email    String    @unique
+  accounts Account[]
+  posts    Post[]
+}
+model Account {
+  id             String    @id @default(cuid())
+  userId         String
+  platform       String
+  platformUserId String
+  accessToken    String
+  refreshToken   String?
+  tokenExpiresAt DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id])
+  posts          Post[]
+  @@unique([userId, platform, platformUserId])
+}
+model Post {
+  id             String    @id @default(cuid())
+  userId         String
+  accountId      String
+  platform       String
+  content        String    @db.Text
+  mediaUrls      String[]
+  scheduledAt    DateTime?
+  status         String    @default("draft") // draft | scheduled | publishing | published | failed
+  platformPostId String?
+  errorMessage   String?
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id])
+  account        Account   @relation(fields: [accountId], references: [id])
+  @@index([status, scheduledAt])
+}
