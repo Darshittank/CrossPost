@@ -6,7 +6,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
   session: { strategy: "jwt" },
   callbacks: {
-    signIn: ({ profile }) => profile?.email_verified === true,
+    signIn: ({ profile }) =>
+      profile?.email_verified === true && !!process.env.ALLOWED_EMAIL && profile.email?.toLowerCase() === process.env.ALLOWED_EMAIL.toLowerCase(),
     async jwt({ token, user }) {
       if (user?.email) {
         const row = await prisma.user.upsert({ where: { email: user.email }, update: {}, create: { email: user.email } });
